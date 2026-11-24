@@ -42,6 +42,11 @@ end
 function PANEL:SetName(value)
 	self.LabelText = value
 	self.Label:SetText(" " .. SlashCo.Language(self.LabelText))
+	if GameData.LocalPlayer:GetNW2String("Slasher") == "Garry" then
+		self.Label:SetTextColor(Color(200, 200, 200))
+	else
+		self.Label:SetTextColor(red)
+	end
 end
 
 ---set the value of the meter
@@ -126,7 +131,11 @@ function PANEL:MakeMeter()
 	meter:SetTall(40)
 
 	function meter.Paint(_, w, h)
-		surface.SetDrawColor(255, 0, 0)
+		if GameData.LocalPlayer:GetNW2String("Slasher") == "Garry" then
+			surface.SetDrawColor(200, 200, 200)
+		else
+			surface.SetDrawColor(255, 0, 0)
+		end
 		surface.DrawRect(0, 0, w, h)
 
 		surface.SetDrawColor(0, 0, 0)
@@ -187,7 +196,11 @@ function PANEL:MakeLabels()
 	valueLabel:Dock(RIGHT)
 	valueLabel:SetWide(160)
 	valueLabel:SetFont("TVCD")
-	valueLabel:SetTextColor(red)
+	if GameData.LocalPlayer:GetNW2String("Slasher") == "Garry" then
+		valueLabel:SetTextColor(Color(200, 200, 200))
+	else
+		valueLabel:SetTextColor(red)
+	end
 	valueLabel:SetContentAlignment(3)
 	valueLabel:DockMargin(0, 0, 4, 4)
 
@@ -195,7 +208,11 @@ function PANEL:MakeLabels()
 	self.Label = label
 	label:Dock(FILL)
 	label:SetFont("HalfCutTitle")
-	label:SetTextColor(red)
+	if GameData.LocalPlayer:GetNW2String("Slasher") == "Garry" then
+		valueLabel:SetTextColor(Color(200, 200, 200))
+	else
+		valueLabel:SetTextColor(red)
+	end
 	label:SetContentAlignment(1)
 	label:DockMargin(4, 0, 0, -8)
 	label:SetText(" " .. SlashCo.Language(self.LabelText))

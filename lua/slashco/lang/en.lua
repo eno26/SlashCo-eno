@@ -672,6 +672,24 @@ SlashCo.LangTable["Cardguy_desc"] = [[A highly unpredictable cryptid whos obsess
 -Can interact with some items.]]
 SlashCo.LangTable["Cardguy_tip"] = "-Don't keep your guard down."
 
+-- GARRY
+SlashCo.LangTable["Garry"] = "Garry"
+SlashCo.LangTable["Garry_desc"] = [[How is your day today? Well, this conversation is kind of one sided, so I'm glad it went well for you, and I send my condolences if it wasn't, but mine sure as hell was not some time ago.
+-I went through the same few games I made over and over, but it just didn't cut it at some point no more, you get me?
+-This time, I decided to let someone else set the rules for once to spice things up and by searching my games browser, and I found this cute little gamemode.
+-So much potential, so much fun and genuine passion put into something I thought to myself at the time...
+-Well it is quite rough around the edges.... Quite a lot in fact.... But nothing's perfect, so why don't we play our next little game right here once again like old times eh?]]
+SlashCo.LangTable["Garry_tip"] = "Welcome to SlashCo, enjoy your stay!"
+
+SlashCo.LangTable["lenience"] = "lenience"
+SlashCo.LangTable["pass"] = "pass"
+SlashCo.LangTable["bend"] = "bend"
+SlashCo.LangTable["freeze"] = "freeze"
+SlashCo.LangTable["timestop"] = "timestop"
+
+SlashCo.LangTable["GarryCan"] = "Garry Can"
+SlashCo.LangTable["GarryCan_desc"] = "There is nothing special about this gas can."
+
 --misc from maptools
 SlashCo.LangTable["spectators_can_ping"] = "Spectators can now ping for survivors."
 SlashCo.LangTable["unhide"] = "unhide" -- for dolphinman to unhide

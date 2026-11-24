@@ -303,6 +303,7 @@ if SERVER then
 		local curTime = CurTime()
 		self:NextThink(curTime)
 		self:DrawShadow(false) -- Loves to bug through the map.
+		if self:GetNW2Bool("FreezeHelicopter") then return end
 
 		local SatPlayers = SlashCo.CurRound.HelicopterRescuedPlayers
 		local plyCount = #SatPlayers

@@ -760,7 +760,11 @@ function PANEL:MakeTitleCard()
 	label:SetContentAlignment(1)
 	label:SetFont("HalfCutTitle")
 	label:SetText(" "..SlashCo.Language("Slasher"))
-	label:SetTextColor(red)
+	if GameData.LocalPlayer:GetNW2String("Slasher") == "Garry" then
+		label:SetTextColor(Color(200, 200, 200))
+	else
+		label:SetTextColor(red)
+	end
 end
 
 ---internal: adds a red tint to on-hud models when not viewed

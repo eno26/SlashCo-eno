@@ -49,7 +49,11 @@ function PANEL:Init()
 	label:SetContentAlignment(6)
 	label:SetFont("HalfCutTitle")
 	label:SetText(SlashCo.Language("control"))
-	label:SetTextColor(red)
+	if GameData.LocalPlayer:GetNW2String("Slasher") == "Garry" then
+		label:SetTextColor(Color(200, 200, 200))
+	else
+		label:SetTextColor(red)
+	end
 
 	local keyLabel = vgui.Create("DLabel", self)
 	self.KeyLabel = keyLabel
@@ -57,7 +61,11 @@ function PANEL:Init()
 	keyLabel:SetContentAlignment(3)
 	keyLabel:SetFont("TVCD")
 	keyLabel:SetText("[LMB]")
-	keyLabel:SetTextColor(red)
+	if GameData.LocalPlayer:GetNW2String("Slasher") == "Garry" then
+		keyLabel:SetTextColor(Color(200, 200, 200))
+	else
+		keyLabel:SetTextColor(red)
+	end
 
 	self.Anim = Derma_Anim("Shake", self, function(pnl, _, delta)
 		pnl.dX = (math.random() - 0.5) * (1 - delta) * 8
@@ -92,16 +100,26 @@ end
 function PANEL:SetEnabled(state, dontSetIcon)
 	if state then
 		self.Enabled = true
-		self.Label:SetTextColor(red)
-		self.KeyLabel:SetTextColor(red)
+		if GameData.LocalPlayer:GetNW2String("Slasher") == "Garry" then
+			self.Label:SetTextColor(Color(200, 200, 200))
+			self.KeyLabel:SetTextColor(Color(200, 200, 200))
+		else
+			self.Label:SetTextColor(red)
+			self.KeyLabel:SetTextColor(red)
+		end
 
 		if not dontSetIcon then
 			self:SetIcon(self.Text)
 		end
 	else
 		self.Enabled = nil
-		self.Label:SetTextColor(darkRed)
-		self.KeyLabel:SetTextColor(darkRed)
+		if GameData.LocalPlayer:GetNW2String("Slasher") == "Garry" then
+			self.Label:SetTextColor(Color(200, 200, 200))
+			self.KeyLabel:SetTextColor(Color(200, 200, 200))
+		else
+			self.Label:SetTextColor(darkRed)
+			self.KeyLabel:SetTextColor(darkRed)
+		end
 
 		if not dontSetIcon then
 			self:SetIcon("d/" .. self.Text)

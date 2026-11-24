@@ -1,0 +1,6 @@
+"UnlitGeneric"
+{
+	"$basetexture" "slashco/ui/icons/slasher/garry_pass"
+	"$translucent" 1
+	"$halflambert" 1
+}

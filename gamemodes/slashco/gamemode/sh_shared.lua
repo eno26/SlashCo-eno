@@ -343,6 +343,12 @@ SlashCo.AddDangerLevel({
 	Sound = "slashco/difficulty/devastating.mp3",
 })
 
+SlashCo.AddDangerLevel({
+	Name = "Garry",
+	Color = Color(200, 200, 200),
+	Sound = "slashco/slashco_progress_full.mp3",
+})
+
 --[[
 	Slasher Classes
 ]]
@@ -369,6 +375,10 @@ SlashCo.AddSlasherClass({
 
 SlashCo.AddSlasherClass({
 	Name = "Umbra",
+})
+
+SlashCo.AddSlasherClass({
+	Name = "Garry",
 })
 
 --[[
