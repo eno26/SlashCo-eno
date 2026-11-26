@@ -126,13 +126,6 @@ local function CreateTeleportParticle(ent)
 		net.WriteVector(ent:WorldSpaceCenter())
 	net.Broadcast()
 end
--- Still a work in progress
---local function GarryDuality()
---	for _, slashers in ipairs(team.GetPlayers(TEAM_SLASHER)) do
---		
---	end
---	return false
---end
 
 local function GarryManipulateProgress()
 	local garrycans = #ents.FindByClass("sc_garrycan")
@@ -321,6 +314,7 @@ function SLASHER.OnSpawn(slasher)
 	GarryMessage(Color(162, 255, 162), "Garry has joined the game") -- Prints a very believable but fake message in the chat
 	GarrySpawnSound()	-- Plays a sound globally
 	GarryNearbyFunc()	-- Plays a passive ambience song similar to Postal Dude, except here it's not directional
+	--GarryDuality()
 	SlashCo.AudioSystem.EnableBackgroundMusic()
 	SlashCo.AudioSystem.SetBackgroundMusic("slashco/slasher/garry/phase_1.ogg", 1.0)	-- cool music
 	SlashCo.AddSlasherAnger(slasher, 100)
@@ -348,7 +342,7 @@ function SLASHER.OnTickBehaviour(slasher)
 	slasher:SetNW2Bool("CanPass", slasher:GetNW2Float("PassCooldown") <= 0)
 	slasher:SetNW2Bool("CanBend", slasher:GetNW2Float("BendCooldown") <= 0)
 	slasher:SetNW2Bool("CanFreeze", slasher:GetNW2Float("FreezeCooldown") <= 0)
-	slasher:SetNW2Bool("KillFreeze", slasher:GetNW2Float("KillCooldown") <= 0)
+	slasher:SetNW2Bool("CanKill", slasher:GetNW2Float("KillCooldown") <= 0)
 
 	-- Garry's power relies on his lenience, so it (the drain) has to be very slow
 	SlashCo.AddSlasherAnger(slasher, SLASHER.AngerPassiveDrain)
@@ -552,12 +546,18 @@ function SLASHER.OnMainAbilityFire(slasher)
 			endpos = slasher:GetShootPos() + slasher:GetAimVector() * 500,
 			filter = slasher
 		})
+		local dumbass = false
 		if not slasher:GetNW2Bool("NoLenience") then
 			for _, survivors in ipairs(team.GetPlayers(TEAM_SURVIVOR)) do
 				if not IsValid(survivors) then continue end
 
-				if slasher:GetPos():DistToSqr(survivors:GetPos()) >= 500 * 500 then
-					slasher:ChatPrint("I need to get closer to a player.")
+				if slasher:GetPos():DistToSqr(survivors:GetPos()) <= 500 * 500 then
+					dumbass = true
+					break
+				end
+			end
+			if not dumbass then
+				slasher:ChatPrint("I need to get closer to a player.")
 					SlashCo.AudioSystem.PlaySound({
 					soundPath = "friends/message" .. ".wav",
 					identifier = "GarryNoFreeze",
@@ -568,7 +568,6 @@ function SLASHER.OnMainAbilityFire(slasher)
 					fadeIn = 0,
 					sendToEntity = slasher
 				})
-				return end
 			end
 			if IsValid(trace.Entity) and trace.Entity:IsPlayer() and trace.Entity:Team() == TEAM_SURVIVOR then
 				local voicelines = {
@@ -1200,8 +1199,7 @@ end
 
 function SLASHER.DrawHUD(localPly)
 	local survivors = team.GetPlayers(TEAM_SURVIVOR)
-	if not IsValid(survivors) then return end
-	if #survivors <= 1 and not SlashCo.CurRound.EscapeHelicopterSummoned then return end
+	if #survivors <= 1 then return end
 	for _, survivorsalive in ipairs(survivors) do
 		if localPly:GetPos():Distance(survivorsalive:GetPos()) <= 200 then
 			continue
