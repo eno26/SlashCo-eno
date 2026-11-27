@@ -40,15 +40,12 @@ end
 ----------------------------------------------------
 function ENT:HaveEnemy()
 	local enemy = self:GetEnemy()
+
 	if not IsValid(enemy) then
 		return self:FindEnemy()
 	end
 
-	if self:GetRangeTo(enemy:GetPos()) > self.LoseTargetDist then
-		return self:FindEnemy()
-	end
-
-	if enemy:IsPlayer() and (not enemy:Alive() or not enemy:CanBeSeen()) then
+	if not enemy:Alive() or enemy:Team() ~= TEAM_SURVIVOR then
 		return self:FindEnemy()
 	end
 
@@ -60,29 +57,31 @@ end
 -- Returns true and sets our enemy if we find one
 ----------------------------------------------------
 function ENT:FindEnemy()
-	if IsValid(self.AttackedPlayer) then
-		return false
-	end
+	-- We don't want the normal search because the clones are always supposed to know your location...
+	local closestEnemy
+	local closestDistance = math.huge
 
-	-- Search around us for entities
-	-- This can be done any way you want eg. ents.FindInCone() to replicate eyesight
-	local _ents = player.GetAll()
-	-- Here we loop through every entity the above search finds and see if it's the one we want
-	for _, v in ipairs(_ents) do
+	for _, v in ipairs(team.GetPlayers(TEAM_SURVIVOR)) do
 		if v:IsPlayer() and v:Team() == TEAM_SURVIVOR then
-			-- We found one so lets set it as our enemy and return true
-				self:SetEnemy(v)
-				return true
+			
+			-- Gey distance
+			local distance = self:GetPos():DistToSqr(v:GetPos())
+
+			-- Check distance
+			if distance < closestDistance then
+				closestDistance = distance
+				closestEnemy = v
+			end
 		end
 	end
-	-- We found nothing so we will set our enemy as nil (nothing) and return false
-	self:SetEnemy(nil)
-	return false
-end
+		-- ok
+		self:SetEnemy(closestEnemy)
+
+		return IsValid(closestEnemy)
+	end
 
 function ENT:RunBehaviour()
 	while true do
-		if not self.loco then return end
 		self:StartActivity(ACT_HL2MP_WALK)
 		-- Lets use the above mentioned functions to see if we have/can find a enemy
 		if not IsValid(self.AttackedPlayer) then
@@ -92,7 +91,13 @@ function ENT:RunBehaviour()
 				self.loco:FaceTowards(self:GetEnemy():GetPos())	-- Face our enemy
 				--self:StartActivity(ACT_HL2MP_WALK)			-- Set the animation
 				self.loco:SetDesiredSpeed(125)		-- Set the speed that we will be moving at. Don't worry, the animation will speed up/slow down to match
-				self:ChaseEnemy()						-- The new function like MoveToPos that will be looked at soon.
+				local result = self:ChaseEnemy()
+
+				if result == "failed" or result == "stuck" then
+					self:SetEnemy(nil)
+					self.GotStuck = true
+					coroutine.wait(0.5)
+				end					-- The new function like MoveToPos that will be looked at soon.
 				--self:StartActivity( ACT_HL2MP_IDLE )			--We are done so go back to idle
 				-- Now once the above function is finished doing what it needs to do, the code will loop back to the start
 				-- unless you put stuff after the if statement. Then that will be run before it loops
@@ -113,6 +118,7 @@ function ENT:RunBehaviour()
 						lookahead = 600
 					}) -- Walk to a random place
 					if result == "failed" then
+						SlashCo.AudioSystem.EmitSound(self:GetPos(), "physics/body/body_medium_break" .. math.random(2, 4) .. ".wav")
 						self:Remove()
 					elseif result == "timeout" then
 						self.GotStuck = true
@@ -138,14 +144,18 @@ end
 function ENT:ChaseEnemy(options)
 	local options1 = options or {}
 	local path = Path("Follow")
-	local result = self:ChaseEnemy()
 	path:SetMinLookAheadDistance(options1.lookahead or 300)
 	path:SetGoalTolerance(options1.tolerance or 20)
 	path:Compute(self, self:GetEnemy():GetPos())		-- Compute the path towards the enemy's position
 
-	if result == "failed" then
-		self:Remove()
-	return end
+	if not path:IsValid() then
+
+	self:SetEnemy(nil)
+	self.GotStuck = true
+	self:Remove()
+
+	return "failed"
+end
 
 	while path:IsValid() and self:HaveEnemy() do
 		if path:GetAge() > 0.1 then
@@ -174,7 +184,6 @@ function ENT:ChaseEnemy(options)
 end
 
 function ENT:HandleStuck()
-	self:Remove()
 	self.GotStuck = true
 	local lim = 1
 	while true do
