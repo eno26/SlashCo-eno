@@ -24,7 +24,7 @@ SLASHER.SpeedRating = "★☆☆☆☆"
 SLASHER.EyeRating = "★★★★★"
 SLASHER.DiffRating = "★★★★★"
 SLASHER.AngerIncrease = 20
-SLASHER.AngerPassiveDrain = -0.001
+SLASHER.AngerPassiveDrain = -0.002
 SLASHER.CustomBackgroundMusic = true
 
 -- ALL OF THESE ARE ADDED ON TOP OF THE DEFAULT COOLDOWNS THAT YOU CAN FIND IN THE CONFIG BELOW
@@ -155,6 +155,9 @@ local function GarryBendGenerator(gen)
 	for _, infoGenerator in ipairs(infoGenerators) do
 		if not IsValid(infoGenerator) then continue end
 
+		-- Don't teleport to the same location LOL
+		if gen:GetPos():DistToSqr(infoGenerator:GetPos()) < 50 * 50 then continue end
+
 		local occupied = false
 
 		for _, otherGenerator in ipairs(ents.FindByClass("sc_generator")) do
@@ -227,6 +230,36 @@ local function targetPaint(ply)
 	render.MaterialOverride("")
 	cam.End3D()
 end
+
+local function GarryDuality()
+	local slashers = team.GetPlayers(TEAM_SLASHER)
+
+	if #slashers < 2 then return end
+	for _, slashersactive in ipairs(slashers) do
+		SetGlobal2Bool("DualityActive", true)
+	end
+	local voicelines = {
+			"Hm...there appears to be someone else other than me in here, let's make this fair",
+			"Let's make this fair",
+			"This is quite unexpected, I'll make this fair"
+		}
+	GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+end
+
+hook.Add("PreDrawHalos", "DualityActive", function(slasher)
+	local slashers = team.GetPlayers(TEAM_SLASHER)
+	if #slashers < 2 then return end
+	if not GetGlobal2Bool("DualityActive") then return end
+
+	for i, ply in ipairs(slashers) do
+		if i == 1 then continue end
+
+		if IsValid(ply) and ply:Alive() then
+			halo.Add({ply}, Color(255, 0, 0), 2, 2, 1, true, true)
+		end
+	end
+
+end)
 
 -- Holy fucking networking
 if SERVER then
@@ -303,6 +336,7 @@ if CLIENT then
 end
 
 function SLASHER.OnSpawn(slasher)
+	SetGlobal2Bool("DualityActive", false)
 	slasher:SetCanKill(true) -- Kind of a necessity otherwise he can't do shit lol
 	------------------------------------------- All of these are for debugging so they shouldn't matter
 	slasher:SetNW2Bool("GarryPassing", false)
@@ -314,14 +348,14 @@ function SLASHER.OnSpawn(slasher)
 	GarryMessage(Color(162, 255, 162), "Garry has joined the game") -- Prints a very believable but fake message in the chat
 	GarrySpawnSound()	-- Plays a sound globally
 	GarryNearbyFunc()	-- Plays a passive ambience song similar to Postal Dude, except here it's not directional
-	--GarryDuality()
+	GarryDuality()		-- Checks for duality/triality/nightmare/sex
 	SlashCo.AudioSystem.EnableBackgroundMusic()
 	SlashCo.AudioSystem.SetBackgroundMusic("slashco/slasher/garry/phase_1.ogg", 1.0)	-- cool music
 	SlashCo.AddSlasherAnger(slasher, 100)
 
 	slasher.MainCooldown = 0
+	slasher.StunCount = 0
 	slasher.TimeStopCooldown = 0
-	SLASHER.AngerPassiveDrain = -0.001
 end
 
 function SLASHER.OnTickBehaviour(slasher)
@@ -384,6 +418,8 @@ function SLASHER.OnTickBehaviour(slasher)
 
 	local garryclone = ents.FindByClass("sc_garryclone")
 	for _, ent in ipairs(garryclone) do
+		-- We also need an owner check here, we preferably don't want to control another person's abilities lmao
+		local owner = ent:GetOwner()
 		ent:CallOnRemove("GarryRemoved", function()
 			-- Only do all of these if the Garry clone from the "pass" ability gets removed
 			if ent:GetName() == "PassGarryClone" then
@@ -392,15 +428,15 @@ function SLASHER.OnTickBehaviour(slasher)
 				identifier = "GarryTeleport" .. math.random(1, 3),
 				minDistance = 1000,
 				maxDistance = 2000,
-				entity = slasher,
+				entity = owner,
 				volume = 2,
 				fadeIn = 0,
 				})
-				slasher:SetNW2Bool("GarryPassing", false)
-				slasher:SetImpervious(false)
-				slasher:DrawShadow(true)
-				slasher:SetVisible(true)
-				slasher:SetNW2Float("PassCooldown", SLASHER.Config.Pass.cooldown)
+				owner:SetNW2Bool("GarryPassing", false)
+				owner:SetImpervious(false)
+				owner:DrawShadow(true)
+				owner:SetVisible(true)
+				owner:SetNW2Float("PassCooldown", SLASHER.Config.Pass.cooldown)
 			end
 		end)
 	end
@@ -517,7 +553,9 @@ function SLASHER.OnSecondaryFire(slasher)
 			slasher:SetVisible(true)
 			-- We only want to delete the clone that gets manually spawned by the player, anything else that spawns should have infinite lifetime unless it hits a player.
 			for i, npc in ipairs( ents.FindByClass("sc_garryclone") ) do
-				if npc:GetName() == "PassGarryClone" then -- Check by name given earlier
+				-- Normally you wouldn't need an owner check, however because duality exists, or hell, triality, you do have to check for the owner
+				local owner = npc:GetOwner()
+				if npc:GetName() == "PassGarryClone" and owner == slasher then -- Check by name given earlier AND by owner, so in the event that there's 2 garries, the clones are removed accordingly
 					npc:Remove()
 					SafeRemoveEntity(npc)
 					for _, survivors in ipairs(team.GetPlayers(TEAM_SURVIVOR)) do
@@ -850,7 +888,7 @@ function SLASHER.OnSpecialAbilityFire(slasher, target)
 				slasher:Freeze(false)
 				slasher:SetNW2Bool("GarryBending", false)
 				if not slasher:GetNW2Bool("NoLenience") then
-					SlashCo.AddSlasherAnger(slasher, 30) -- Give lenience if we haven't reached 0 yet
+					SlashCo.AddSlasherAnger(slasher, 25) -- Give lenience if we haven't reached 0 yet
 				end
 			end)
 		end
@@ -960,40 +998,73 @@ function SLASHER.OnSpecialAbilityFire(slasher, target)
 					volume = 2,
 					fadeIn = 0,
 				})
+				local hpafter = target:Health() / 1.33
+				target:SetHealth(hpafter)
 				CreateTeleportParticle(target)
 				target:RandomTeleport()
-				target:TakeDamage(50, self, nil)
 				slasher:SetNW2Bool("GarryThirdperson", false)
 				slasher:SetNW2Bool("GarryBending", false)
 				slasher:Freeze(false)
 				target:Freeze(false)
 			end)
-			timer.Simple(3.0, function()
-				local garryclone = ents.Create("sc_garryclone")
-				garryclone:SetPos(slasher:LocalToWorld(Vector(0, 0, 0)))
-				garryclone:SetAngles(slasher:GetAngles())
-				garryclone:SetOwner(slasher)
-				garryclone:Spawn()
-				garryclone:Activate()
-			end)
+			if target:Team() == TEAM_SURVIVOR then
+				local randomdrain = math.random(1,5)
+				SlashCo.AddSlasherAnger(slasher, -randomdrain)
+				timer.Simple(3.0, function()
+					local garryclone = ents.Create("sc_garryclone")
+					garryclone:SetPos(slasher:LocalToWorld(Vector(0, 0, 0)))
+					garryclone:SetAngles(slasher:GetAngles())
+					garryclone:SetOwner(slasher)
+					garryclone:Spawn()
+					garryclone:Activate()
+				end)
+			end
 		end
 	end
 end
 
 function SLASHER.OnHitByPocketSand(slasher, ply)
-	SlashCo.StopChase(slasher)
-
+	-- whoever made that one perk can shove it up their ass
+	slasher.StunCount = slasher.StunCount + 1
+	local StunTime = math.max(1, 9 - (slasher.StunCount))
 	slasher:SetNW2Bool("GarryStunned", true)
 	slasher:Freeze(true)
-	timer.Simple(9, function()
+	if slasher.StunCount == 1 then
+		local voicelines = {
+			"You've bought yourself more time, for now",
+			"I see how it is",
+			"Don't do that"
+		}
+		GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+	elseif slasher.StunCount == 2 then
+		local voicelines = {
+			"If you keep doing that, you'll regret it",
+			"If you keep breaking the rules of the game, I'll break the rules of the game",
+			"My patience for you is waning"
+		}
+		GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+	elseif slasher.StunCount == 5 then
+		local voicelines = {
+			"Well, you've asked for it",
+			"Alright, time to stop playing fair",
+			"I warned you"
+		}
+		GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+		GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), "!slashco_garry_lenience 0")
+		SlashCo.AddSlasherAnger(slasher, -100)
+	end
+	timer.Simple(StunTime, function()
 		if not IsValid(slasher) then return end
 
+		SlashCo.AddSlasherAnger(slasher, -5)
 		slasher:SetNW2Bool("GarryStunned", false)
 		slasher:Freeze(false)
+		slasher:SetSlasherBlinded(false)
 	end)
 end
 SLASHER.OnHitByBeerKeg = SLASHER.OnHitByPocketSand
 SLASHER.OnHitByTeslaCoil = SLASHER.OnHitByPocketSand
+SLASHER.OnHitByCocaCola = SLASHER.OnHitByPocketSand
 
 function SLASHER.Animator(ply)
 	local garry_stun = ply:GetNW2Bool("GarryStunned")

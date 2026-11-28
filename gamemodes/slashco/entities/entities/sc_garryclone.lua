@@ -12,6 +12,7 @@ ENT.PingExpiryTime = 5
 function ENT:Initialize()
 	self:SetModel("models/slashco/slashers/garry/garry.mdl")
 	self:SetCollisionGroup(COLLISION_GROUP_PASSABLE_DOOR)
+	local owner = self:GetOwner()
 
 	if SERVER then
 		self:StartActivity(ACT_HL2MP_IDLE) -- Don't T-Pose for a frame
@@ -82,6 +83,7 @@ function ENT:FindEnemy()
 
 function ENT:RunBehaviour()
 	while true do
+		local owner = self:GetOwner()
 		self:StartActivity(ACT_HL2MP_WALK)
 		-- Lets use the above mentioned functions to see if we have/can find a enemy
 		if not IsValid(self.AttackedPlayer) then
@@ -118,6 +120,13 @@ function ENT:RunBehaviour()
 						lookahead = 600
 					}) -- Walk to a random place
 					if result == "failed" then
+						-- Needs to be delayed, otherwise the default cooldown will override this.
+						-- We don't want to punish the player for shit map design or something out of their control, so we restore their cooldown
+						timer.Simple(0.1, function()
+							if IsValid(owner) then
+								owner:SetNW2Float("PassCooldown", 1)
+							end
+						end)
 						SlashCo.AudioSystem.EmitSound(self:GetPos(), "physics/body/body_medium_break" .. math.random(2, 4) .. ".wav")
 						self:Remove()
 					elseif result == "timeout" then
@@ -144,11 +153,19 @@ end
 function ENT:ChaseEnemy(options)
 	local options1 = options or {}
 	local path = Path("Follow")
+	local owner = self:GetOwner()
 	path:SetMinLookAheadDistance(options1.lookahead or 300)
 	path:SetGoalTolerance(options1.tolerance or 20)
 	path:Compute(self, self:GetEnemy():GetPos())		-- Compute the path towards the enemy's position
 
 	if not path:IsValid() then
+
+	-- Needs to be delayed, otherwise the default cooldown will override this.
+	timer.Simple(0.1, function()
+		if IsValid(owner) then
+			owner:SetNW2Float("PassCooldown", 1)
+		end
+	end)
 
 	self:SetEnemy(nil)
 	self.GotStuck = true
@@ -288,7 +305,7 @@ function ENT:Think()
 		end
 
 		for _, v in ipairs(ents.FindInSphere(self:GetPos(), self.SearchRadius)) do
-			if v:IsPlayer() and v:Team() == TEAM_SURVIVOR and v:GetPos():Distance(self:GetPos()) < 150 then
+			if v:IsPlayer() and v:Team() == TEAM_SURVIVOR and v:GetPos():Distance(self:GetPos()) < 50 and tr.Entity == v then
 				self.AttackedPlayer = v
 				self.Enemy = nil
 				v:TakeDamage(50, self, nil)
