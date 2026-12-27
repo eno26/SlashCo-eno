@@ -661,6 +661,26 @@ SlashCo.LangTable["eat hotdog"] = "comer hotdog"
 SlashCo.LangTable["vomit"] = "vomitar"
 SlashCo.LangTable["nausea"] = "nauseas"
 
+--GARRY ESPANOL
+-- This was translated with DeepL, so if there's an actual person who can read and speak spanish, and wants to grammatically correct this, feel free to do so
+SlashCo.LangTable["Garry"] = "Garry"
+SlashCo.LangTable["Garry_desc"] = [[¿Qué tal te ha ido el día? Bueno, esta conversación es un poco unilateral, así que me alegro de que te haya ido bien, y te envío mis condolencias si no ha sido así, pero a mí, desde luego, no me fue nada bien hace un tiempo.
+-Me pasé el rato jugando una y otra vez a los mismos pocos juegos que había creado, pero llegó un momento en que ya no me bastaba, ¿me entiendes?
+-Esta vez, decidí dejar que otra persona estableciera las reglas por una vez para darle un poco de emoción y, al buscar en mi navegador de juegos, encontré este modo de juego tan monito.
+-«Tanto potencial, tanta diversión y tanta pasión genuina puestas en algo», pensé para mis adentros en ese momento...
+-Bueno, aún le faltan pulir algunos detalles... De hecho, bastantes... Pero nada es perfecto, así que ¿por qué no jugamos nuestra próxima partidita aquí mismo, una vez más, como en los viejos tiempos, eh?]]
+SlashCo.LangTable["Garry_tip"] = "¡Bienvenido a SlashCo, disfruta de tu estancia!"
+
+SlashCo.LangTable["lenience"] = "indulgencia"
+SlashCo.LangTable["pass"] = "pasar"
+SlashCo.LangTable["bend"] = "curva"
+SlashCo.LangTable["freeze"] = "congelar"
+SlashCo.LangTable["timestop"] = "tiempo de parada"
+
+SlashCo.LangTable["GarryCan"] = "Garry Can"
+SlashCo.LangTable["GarryCan_desc"] = "Este bidón de gasolina no tiene nada de especial."
+
+
 --misc from maptools
 SlashCo.LangTable["spectators_can_ping"] = "Los espectadores ahora pueden marcar."
 SlashCo.LangTable["unhide"] = "levantarse" -- for dolphinman to unhide

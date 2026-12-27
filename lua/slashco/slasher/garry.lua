@@ -252,7 +252,7 @@ hook.Add("PreDrawHalos", "DualityActive", function(slasher)
 	if not GetGlobal2Bool("DualityActive") then return end
 
 	for i, ply in ipairs(slashers) do
-		if i == 1 then continue end
+		if i > 1 then continue end
 
 		if IsValid(ply) and ply:Alive() then
 			halo.Add({ply}, Color(255, 0, 0), 2, 2, 1, true, true)
@@ -348,7 +348,10 @@ function SLASHER.OnSpawn(slasher)
 	GarryMessage(Color(162, 255, 162), "Garry has joined the game") -- Prints a very believable but fake message in the chat
 	GarrySpawnSound()	-- Plays a sound globally
 	GarryNearbyFunc()	-- Plays a passive ambience song similar to Postal Dude, except here it's not directional
-	GarryDuality()		-- Checks for duality/triality/nightmare/sex
+	-- Try to call it with a delay, it sometimes fails to successfully grab the other slasher, might be because it's calling before the other slasher spawns
+	timer.Simple(1.5, function()
+		GarryDuality() -- Checks for duality/triality/nightmare/sex
+	end)
 	SlashCo.AudioSystem.EnableBackgroundMusic()
 	SlashCo.AudioSystem.SetBackgroundMusic("slashco/slasher/garry/phase_1.ogg", 1.0)	-- cool music
 	SlashCo.AddSlasherAnger(slasher, 100)
@@ -518,7 +521,7 @@ function SLASHER.OnSecondaryFire(slasher)
 			for _, survivors in ipairs(team.GetPlayers(TEAM_SURVIVOR)) do
 				-- If his lenience empties, buff his range
 				if slasher:GetNW2Bool("NoLenience") then
-					if slasher:GetPos():Distance(survivors:GetPos()) <= 300 then
+					if slasher:GetPos():Distance(survivors:GetPos()) <= 350 then
 						slasher:ChatPrint("I'm too close to a player, I need to move away.")
 						SlashCo.AudioSystem.PlaySound({
 						soundPath = "friends/message" .. ".wav",
@@ -566,6 +569,8 @@ function SLASHER.OnSecondaryFire(slasher)
 			slasher:SetNW2Bool("GarryPassing", false)
 			GarryPassing = false
 			slasher:SetNW2Float("PassCooldown", SLASHER.Config.Pass.cooldown) -- Set cooldown after ending ability
+			slasher:SetNW2Float("KillCooldown", 1.5) -- Add a short kill cooldown
+			slasher:SetNW2Float("FreezeCooldown", 0.5) -- Add a short freeze cooldown
 			CreateTeleportParticle(slasher)
 		end
 	end
@@ -627,7 +632,7 @@ function SLASHER.OnMainAbilityFire(slasher)
 				end)
 				timer.Simple(4.45, function()
 					slasher:SetNW2Bool("AnimTimeStop", true)
-					timer.Simple(0.01, function()
+					timer.Simple(0.05, function()
 						slasher:SetNW2Bool("AnimTimeStop", false)
 					end)
 				end)
@@ -673,7 +678,7 @@ function SLASHER.OnMainAbilityFire(slasher)
 					slasher:SetNW2Bool("IsTimeStopping", false)
 					slasher:SetNW2Bool("AnimResumeTimeStop", true)
 					slasher:SetNW2Bool("GarryThirdperson", true)
-					timer.Simple(0.01, function()
+					timer.Simple(0.05, function()
 						slasher:SetNW2Bool("AnimResumeTimeStop", false)
 					end)
 					timer.Simple(2.0, function()

@@ -832,6 +832,9 @@ SlashCo.LangTable["Americanpo_docDescAdd"] = [[This slasher typically possesses 
 SlashCo.LangTable["Hotdogman_docDesc"] = [[This demon has the appearance of an adult fat man that stands out for having a hot dog by head.]]
 SlashCo.LangTable["Hotdogman_docDescAdd"] = [[This slasher can run slow sometimes but deals high damage easily. Hotdogs grant him the ability to vomit, which can make employees move slower.]]
 
+SlashCo.LangTable["Garry_docDesc"] = [[Well hello there, what is it that you may be looking for? By now, you should already know everything about me, I know everything about you.]]
+SlashCo.LangTable["Garry_docDescAdd"] = [[Good luck on your next assignment.]]
+
 -- Perks
 
 SlashCo.LangTable["perk_nameui"] = "NAME: \""
