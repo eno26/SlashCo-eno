@@ -524,6 +524,81 @@ SlashCo.LangTable["Watcher_watched"] = "YOU ARE BEIN' WATCHED"
 SlashCo.LangTable["Watcher_observe"] = "OBSERVIN' A SURVIVOR. . ."
 SlashCo.LangTable["Watcher_stalktime"] = "STALK TIME: "
 
+-- GARRY
+SlashCo.LangTable["Garry"] = "Garry"
+SlashCo.LangTable["Garry_desc"] = [['ow be yer day today? well, this here conversation be kind o' one sided, so I be glad it went well fer ye, an' I send me condolences if it wasn't, but mine sure as 'ell been not some time ago.
+-i went through the same few games I made o'er an' o'er, but it just did nay cut it at some point no more, ye get me?
+-this time, I decided to let someone else set the rules fer once to spice things up an' by searchin' me seven seas, an' I found this here cute little gamemode.
+-so much potential, so much fun an' genuine passion put into somethin' I thought to meself at the time...
+-well it be quite rough around the edges.... Quite a lot in fact.... But nothing's perfect, so why don't we play our next little game right 'ere once again like old times eh?]]
+SlashCo.LangTable["Garry_tip"] = "Ye be welcome to Davy Jones' locker, enjoy yer stay!"
+
+SlashCo.LangTable["lenience"] = "lenience"
+SlashCo.LangTable["pass"] = "pass"
+SlashCo.LangTable["bend"] = "bend"
+SlashCo.LangTable["freeze"] = "freeze"
+SlashCo.LangTable["timestop"] = "timestop"
+
+SlashCo.LangTable["GarryCan"] = "Garry Can"
+SlashCo.LangTable["GarryCan_desc"] = "There be nothin' special about this here gas can."
+-- Garry voicelines
+
+-- Duality active
+SlashCo.LangTable["Hm...there appears to be someone else other than me in here, let's make this fair"] = "Garr...thar appears t' be some matey else other than me in here, let's make dis fair"
+SlashCo.LangTable["Let's make this fair"] = "Let's make dis fair"
+SlashCo.LangTable["This is quite unexpected, I'll make this fair"] = "'Tis quite unexpected, I'll make dis fair"
+
+-- Lenience empty
+SlashCo.LangTable["All good things come to an end"] = "All good things come t' an end"
+SlashCo.LangTable["My lenience has ran out"] = "Me lenience has ran out"
+SlashCo.LangTable["No more holding back"] = "No more holdin' back"
+
+-- Timestop starts (normal)
+SlashCo.LangTable["... I see you"] = "... I fair winds t' ye"
+SlashCo.LangTable["You're always welcome in my frozen world"] = "Ye're always ahoy in me frozen world"
+SlashCo.LangTable["Take your time, you won't have much soon"] = "Take yer time, ye won't 'ave much soon"
+
+-- Timestop active (normal)
+SlashCo.LangTable["Silence"] = "Pipe down"
+SlashCo.LangTable["All the time in the world"] = "Dead men tell no tales"
+SlashCo.LangTable["I'll take my time coming after you"] = "I'll take me time comin' aft ye"
+
+-- Timestop ends (normal)
+SlashCo.LangTable["And the world exhales"] = "'n the world exhales"
+SlashCo.LangTable["And the game resumes"] = "'n the game resumes"
+SlashCo.LangTable["Get back to where you belong"] = "Get back t' where ye belong"
+
+-- Timestop starts (global)
+SlashCo.LangTable["Hold that thought"] = "Hold dat thought, matey"
+SlashCo.LangTable["In five seconds I will stop time for everyone but me"] = "In five seconds I will avast time fer everyone but me"
+SlashCo.LangTable["Time waits for no one, except for me"] = "Time waits fer no one, except fer me"
+
+-- Timestop active (global)
+SlashCo.LangTable["Time has stopped moving"] = "Time 'as stopped movin'"
+SlashCo.LangTable["Everything stands still... except me"] = "Everythin' stands still... except me"
+SlashCo.LangTable["Time has frozen, except for me"] = "Time 'as frozen, except fer me"
+
+-- Timestop ends (global)
+SlashCo.LangTable["Time has resumed"] = "Time 'as resumed"
+SlashCo.LangTable["Time flows once more"] = "Time flows once more"
+SlashCo.LangTable["Like nothing ever happened"] = "Like nothin' e'er 'appened"
+
+-- Stunned once
+SlashCo.LangTable["You've bought yourself more time, for now"] = "Ye've bought yerself more time, fer now"
+SlashCo.LangTable["I see how it is"] = "I spy 'ow it be"
+SlashCo.LangTable["Don't do that"] = "Don't do that there"
+
+-- Stunned twice
+SlashCo.LangTable["If you keep doing that, you'll regret it"] = "If ye keep doin' that there, ye'll regret it"
+SlashCo.LangTable["If you keep breaking the rules of the game, I'll break the rules of the game"] = "If ye keep breakin' the rules o' the game, I'll break the rules o' the game"
+SlashCo.LangTable["My patience for you is waning"] = "Me patience fer ye be wanin'"
+
+
+-- Stunned five times
+SlashCo.LangTable["Well, you've asked for it"] = "Well, ye've asked fer it"
+SlashCo.LangTable["Alright, time to stop playing fair"] = "Alright, time to avast playin' fair"
+SlashCo.LangTable["I warned you"] = "I warned ye"
+
 --misc from maptools
 SlashCo.LangTable["spectators_can_ping"] = "Spectators can now ping for survivors."
 SlashCo.LangTable["unhide"] = "unhide"

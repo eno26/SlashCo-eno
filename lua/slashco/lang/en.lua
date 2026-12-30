@@ -689,6 +689,66 @@ SlashCo.LangTable["timestop"] = "timestop"
 
 SlashCo.LangTable["GarryCan"] = "Garry Can"
 SlashCo.LangTable["GarryCan_desc"] = "There is nothing special about this gas can."
+-- Garry voicelines
+
+
+-- Duality active
+SlashCo.LangTable["Hm...there appears to be someone else other than me in here, let's make this fair"] = "Hm...there appears to be someone else other than me in here, let's make this fair"
+SlashCo.LangTable["Let's make this fair"] = "Let's make this fair"
+SlashCo.LangTable["This is quite unexpected, I'll make this fair"] = "This is quite unexpected, I'll make this fair"
+
+-- Lenience empty
+SlashCo.LangTable["All good things come to an end"] = "All good things come to an end"
+SlashCo.LangTable["My lenience has ran out"] = "My lenience has ran out"
+SlashCo.LangTable["No more holding back"] = "No more holding back"
+
+-- Timestop starts (normal)
+SlashCo.LangTable["... I see you"] = "... I see you"
+SlashCo.LangTable["You're always welcome in my frozen world"] = "You're always welcome in my frozen world"
+SlashCo.LangTable["Take your time, you won't have much soon"] = "Take your time, you won't have much soon"
+
+-- Timestop active (normal)
+SlashCo.LangTable["Silence"] = "Silence"
+SlashCo.LangTable["All the time in the world"] = "All the time in the world"
+SlashCo.LangTable["I'll take my time coming after you"] = "I'll take my time coming after you"
+
+-- Timestop ends (normal)
+SlashCo.LangTable["And the world exhales"] = "And the world exhales"
+SlashCo.LangTable["And the game resumes"] = "And the game resumes"
+SlashCo.LangTable["Get back to where you belong"] = "Get back to where you belong"
+
+-- Timestop starts (global)
+SlashCo.LangTable["Hold that thought"] = "Hold that thought"
+SlashCo.LangTable["In five seconds I will stop time for everyone but me"] = "In five seconds I will stop time for everyone but me"
+SlashCo.LangTable["Time waits for no one, except for me"] = "Time waits for no one, except for me"
+
+-- Timestop active (global)
+SlashCo.LangTable["Time has stopped moving"] = "Time has stopped moving"
+SlashCo.LangTable["Everything stands still... except me"] = "Everything stands still... except me"
+SlashCo.LangTable["Time has frozen, except for me"] = "Time has frozen, except for me"
+
+-- Timestop ends (global)
+SlashCo.LangTable["Time has resumed"] = "Time has resumed"
+SlashCo.LangTable["Time flows once more"] = "Time flows once more"
+SlashCo.LangTable["Like nothing ever happened"] = "Like nothing ever happened"
+
+-- Stunned once
+SlashCo.LangTable["You've bought yourself more time, for now"] = "You've bought yourself more time, for now"
+SlashCo.LangTable["I see how it is"] = "I see how it is"
+SlashCo.LangTable["Don't do that"] = "Don't do that"
+
+-- Stunned twice
+SlashCo.LangTable["If you keep doing that, you'll regret it"] = "If you keep doing that, you'll regret it"
+SlashCo.LangTable["If you keep breaking the rules of the game, I'll break the rules of the game"] = "If you keep breaking the rules of the game, I'll break the rules of the game"
+SlashCo.LangTable["My patience for you is waning"] = "My patience for you is waning"
+
+
+-- Stunned five times
+SlashCo.LangTable["Well, you've asked for it"] = "Well, you've asked for it"
+SlashCo.LangTable["Alright, time to stop playing fair"] = "Alright, time to stop playing fair"
+SlashCo.LangTable["I warned you"] = "I warned you"
+
+
 
 --misc from maptools
 SlashCo.LangTable["spectators_can_ping"] = "Spectators can now ping for survivors."

@@ -243,7 +243,7 @@ local function GarryDuality()
 			"Let's make this fair",
 			"This is quite unexpected, I'll make this fair"
 		}
-	GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+	GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), { translationKey = voicelines[math.random(1, #voicelines)] })
 end
 
 hook.Add("PreDrawHalos", "DualityActive", function(slasher)
@@ -327,6 +327,13 @@ if CLIENT then
 	end)
 	net.Receive("GarryMessage", function()
 		local message = net.ReadTable()
+			for i, part in ipairs(message) do
+				if istable(part) and isstring(part.translationKey) then
+					local key = part.translationKey
+					local lang = SlashCo.LangTable
+					message[i] = (lang and lang[key]) or key
+				end
+			end	
 		chat.AddText(unpack(message))
 	end)
 	net.Receive("CreateTeleportParticle", function()
@@ -403,7 +410,7 @@ function SLASHER.OnTickBehaviour(slasher)
 					"My lenience has ran out",
 					"No more holding back"
 				}
-			GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+			GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), { translationKey = voicelines[math.random(1, #voicelines)] })
 			slasher:SetNW2Bool("AlreadyReachedLenience", true)
 		end
 	end
@@ -614,11 +621,11 @@ function SLASHER.OnMainAbilityFire(slasher)
 			end
 			if IsValid(trace.Entity) and trace.Entity:IsPlayer() and trace.Entity:Team() == TEAM_SURVIVOR then
 				local voicelines = {
-					"... I see you ",
-					"You're always welcome in my frozen world ",
-					"Take your time, you won't have much soon "
+					"... I see you",
+					"You're always welcome in my frozen world",
+					"Take your time, you won't have much soon"
 				}
-				GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)], Color(255, 255, 255), trace.Entity:Nick())
+				GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), { translationKey = voicelines[math.random(1, #voicelines)] }, Color(255, 255, 255), " " .. trace.Entity:Nick()) -- Need an artificial space here
 				slasher:SetNW2Float("FreezeCooldown", SLASHER.Config.Freeze.cooldown)
 				slasher:SlasherHudFunc("ShakeControl", "R")
 				slasher:SetNW2Bool("IsTimeStopping", true)
@@ -652,7 +659,7 @@ function SLASHER.OnMainAbilityFire(slasher)
 						"All the time in the world",
 						"I'll take my time coming after you"
 					}
-					GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+					GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), { translationKey = voicelines[math.random(1, #voicelines)] })
 					if IsValid(trace.Entity) then
 						trace.Entity:SetLaggedMovementValue(0)
 						trace.Entity:Freeze(true)
@@ -674,7 +681,7 @@ function SLASHER.OnMainAbilityFire(slasher)
 						"And the game resumes",
 						"Get back to where you belong"
 					}
-					GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+					GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), { translationKey = voicelines[math.random(1, #voicelines)] })
 					slasher:SetNW2Bool("IsTimeStopping", false)
 					slasher:SetNW2Bool("AnimResumeTimeStop", true)
 					slasher:SetNW2Bool("GarryThirdperson", true)
@@ -723,7 +730,7 @@ function SLASHER.OnMainAbilityFire(slasher)
 				"In five seconds I will stop time for everyone but me",
 				"Time waits for no one, except for me"
 			}
-			GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+			GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), { translationKey = voicelines[math.random(1, #voicelines)] })
 			timer.Simple(0.05, function()
 				slasher:SetNW2Bool("AnimStartTimeStop", false)
 			end)
@@ -743,7 +750,7 @@ function SLASHER.OnMainAbilityFire(slasher)
 					"Everything stands still... except me",
 					"Time has frozen, except for me"
 				}
-				GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+				GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), { translationKey = voicelines[math.random(1, #voicelines)] })
 				local slashers = {}
 				for _, groupedentities in ipairs({team.GetPlayers(TEAM_SURVIVOR), team.GetPlayers(TEAM_SLASHER), ents.FindByClass("sc_gascan"), ents.FindByClass("sc_helicopter")}) do
 					for _, entities in ipairs(groupedentities) do
@@ -781,7 +788,7 @@ function SLASHER.OnMainAbilityFire(slasher)
 					"Time flows once more",
 					"Like nothing ever happened"
 				}
-				GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+				GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), { translationKey = voicelines[math.random(1, #voicelines)] })
 				slasher:SetNW2Bool("IsTimeStopping", false)
 				slasher:SetNW2Bool("AnimResumeTimeStop", true)
 				slasher:SetNW2Bool("GarryThirdperson", true)
@@ -1040,21 +1047,21 @@ function SLASHER.OnHitByPocketSand(slasher, ply)
 			"I see how it is",
 			"Don't do that"
 		}
-		GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+		GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), { translationKey = voicelines[math.random(1, #voicelines)] })
 	elseif slasher.StunCount == 2 then
 		local voicelines = {
 			"If you keep doing that, you'll regret it",
 			"If you keep breaking the rules of the game, I'll break the rules of the game",
 			"My patience for you is waning"
 		}
-		GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+		GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), { translationKey = voicelines[math.random(1, #voicelines)] })
 	elseif slasher.StunCount == 5 then
 		local voicelines = {
 			"Well, you've asked for it",
 			"Alright, time to stop playing fair",
 			"I warned you"
 		}
-		GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), voicelines[math.random(1, #voicelines)])
+		GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), { translationKey = voicelines[math.random(1, #voicelines)] })
 		GarryMessage(Color(255, 255, 255), "Garry: ", Color(255, 255, 255), "!slashco_garry_lenience 0")
 		SlashCo.AddSlasherAnger(slasher, -100)
 	end
