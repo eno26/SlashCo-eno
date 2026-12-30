@@ -233,6 +233,12 @@ concommand.Add("slashco_run_curconfig", function(ply)
 	SlashCo.StartRound()
 end, nil, "Start a normal round with current configs.", FCVAR_PROTECTED)
 
+concommand.Add("slashco_debug_escape", function(ply)
+	if IsValid(ply) and not ply:IsAdmin() then return end
+
+	SlashCo.SummonEscapeHelicopter()
+end, nil, "Activate the escape sequence.", FCVAR_PROTECTED)
+
 concommand.Add("slashco_debug_itempicker", function(ply)
 	if not IsValid(ply) or not ply:IsPlayer() then
 		return
