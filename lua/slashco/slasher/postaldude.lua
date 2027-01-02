@@ -51,6 +51,7 @@ local POSTAL_MG_EQUIPPED = 3
 local POSTAL_GAS_EQUIPPED = 5
 local POSTAL_BABY_EQUIPPED = 666
 
+
 -- If you thought Sid's code was ass, then get ready for some serious bullshit right here, by yours truly, eno
 
 -- Anger is already used for the Patience Meter, so we have to make a new function for the fuel meter
@@ -660,18 +661,17 @@ function SLASHER.OnPrimaryFire(slasher)
 					Callback = function(attacker, tr, dmginfo)
 						local target = tr.Entity
 						if not IsValid(target) or not target:IsPlayer() then return end
-						if slasher:GetNW2Int("PostalStage") == POSTAL_RAGE_STAGE then return end
-
-						SlashCo.AddSlasherAnger(slasher, SLASHER.PatienceDecrease)
-						if not slasher:GetInSlasherChaseMode() then
-							SlashCo.StartChaseMode(slasher, true)
-						end
 
 						-- Hitting someone is already hard enough, let Postal deal full damage
 						if tr.HitGroup == HITGROUP_LEFTLEG or tr.HitGroup == HITGROUP_RIGHTLEG or tr.HitGroup == HITGROUP_LEFTARM or tr.HitGroup == HITGROUP_RIGHTARM then
 							dmginfo:ScaleDamage(4)
 						elseif tr.HitGroup == HITGROUP_HEAD then
 							dmginfo:ScaleDamage(1)
+						end
+
+						SlashCo.AddSlasherAnger(slasher, SLASHER.PatienceDecrease)
+						if not slasher:GetInSlasherChaseMode() then
+							SlashCo.StartChaseMode(slasher, true)
 						end
 					end,
 
@@ -767,17 +767,16 @@ function SLASHER.OnPrimaryFire(slasher)
 							Callback = function(attacker, tr, dmginfo)
 								local target = tr.Entity
 								if not IsValid(target) or not target:IsPlayer() then return end
-								if slasher:GetNW2Int("PostalStage") == POSTAL_RAGE_STAGE then return end
-
-								SlashCo.AddSlasherAnger(slasher, SLASHER.PatienceDecrease)
-								if not slasher:GetInSlasherChaseMode() then
-									SlashCo.StartChaseMode(slasher, true)
-								end
 
 								if tr.HitGroup == HITGROUP_LEFTLEG or tr.HitGroup == HITGROUP_RIGHTLEG or tr.HitGroup == HITGROUP_LEFTARM or tr.HitGroup == HITGROUP_RIGHTARM then
 									dmginfo:ScaleDamage(4)
 								elseif tr.HitGroup == HITGROUP_HEAD then
 									dmginfo:ScaleDamage(1)
+								end
+
+								SlashCo.AddSlasherAnger(slasher, SLASHER.PatienceDecrease)
+								if not slasher:GetInSlasherChaseMode() then
+									SlashCo.StartChaseMode(slasher, true)
 								end
 							end,
 
