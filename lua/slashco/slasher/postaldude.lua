@@ -93,10 +93,10 @@ function SLASHER.GetSpeed(slasher)
 end
 
 local function PrincessBestDog()
-    for _, s in ipairs(team.GetPlayers(TEAM_SLASHER)) do
-        if s:GetNW2String("Slasher") == "Princess" then return true end
-    end
-    return false
+	for _, s in ipairs(team.GetPlayers(TEAM_SLASHER)) do
+		if s:GetNW2String("Slasher") == "Princess" then return true end
+	end
+	return false
 end
 
 function SLASHER.OnSpawn(slasher)
@@ -135,6 +135,7 @@ function SLASHER.OnSpawn(slasher)
 	slasher.M4Cooldown = 0
 	slasher.GasCooldown = 0
 	slasher.KickCooldown = 0
+	slasher.GunSpread = 2
 end
 
 function SLASHER.OnHelicopterSummon(slasher)
@@ -389,9 +390,9 @@ end)
 
 -- The code responsible for doing a fake Gas Can pick up for Postal Dude
 hook.Add("PlayerUse", "PostalGasCanPickUp", function(ply, ent)
-    if ply:Team() ~= TEAM_SLASHER then return end -- If client isn't a slasher, don't do it
+	if ply:Team() ~= TEAM_SLASHER then return end -- If client isn't a slasher, don't do it
 	if ply:GetNW2String("Slasher") ~= "PostalDude" then return end
-    if ent:GetClass() ~= "sc_gascan" then return end -- If entity isn't a gas can, don't do it
+	if ent:GetClass() ~= "sc_gascan" then return end -- If entity isn't a gas can, don't do it
 	if ply:GetPos():Distance(ent:GetPos()) >= 100 then return end -- If the distance isn't (X), don't do it
 	if ply:GetNW2Bool("SwitchToGas") then return end -- If Postal Dude is already carrying a Gas Can, don't delete another one
 	if ply:GetNW2Bool("SwitchToBaby") then return end
@@ -442,8 +443,8 @@ hook.Add("PlayerUse", "PostalGasCanPickUp", function(ply, ent)
 end)
 
 ----hook.Add("PlayerUse", "PostalBabyPickUp", function(ply, ent)
-----    if ply:Team() ~= TEAM_SLASHER then return end
-----    if ent:GetClass() ~= "sc_baby" then return end
+----	if ply:Team() ~= TEAM_SLASHER then return end
+----	if ent:GetClass() ~= "sc_baby" then return end
 ----	if ply:GetPos():Distance(ent:GetPos()) >= 100 then return end
 ----	if ply:GetNW2Bool("SwitchToGas") then return end
 ----	if not PrincessBestDog() then return end
@@ -486,7 +487,7 @@ if SERVER then
 	hook.Add("PlayerButtonDown", "PostalGasCanDrop", function(ply, button)
 		-- Same stuff as above in the previous hook
 		if not SlashCo.IsKeyPressed("DROP_ITEM", ply, button) then return end
-	    if ply:Team() ~= TEAM_SLASHER then return end
+		if ply:Team() ~= TEAM_SLASHER then return end
 		if ply:GetNW2String("Slasher") ~= "PostalDude" then return end
 		if not ply:GetNW2Bool("SwitchToGas") then return end
 
@@ -625,8 +626,20 @@ function SLASHER.OnPrimaryFire(slasher)
 		if slasher:GetNW2Bool("SwitchToBaby") then return end
 		if slasher:GetNW2Int("DeagleBulletsAmount") > 0 then -- Allows the players to fire their gun if they have enough bullets
 			slasher:SlasherHudFunc("ShakeControl", "LMB")
+			
+			-- Retain perfect accuracy if firing in small intervals
+			local accurate = CurTime() - (slasher.LastShotTime or 0) >= 1.25 -- It's 1.25s in tf2 iirc
+			slasher.LastShotTime = CurTime()
+			local bulletSpread = vector_origin
 
-			local spread = slasher.GunSpread
+			if not accurate then
+				bulletSpread = Vector(
+					math.Rand(-1 - (slasher.GunSpread * 5), 1 + (slasher.GunSpread * 5)) * 0.006,
+					math.Rand(-1 - (slasher.GunSpread * 5), 1 + (slasher.GunSpread * 5)) * 0.006,
+					0
+				)
+			end
+
 			local dist = SLASHER.KillDistance
 			timer.Simple(0.05, function()
 				if not IsValid(slasher) then return end
@@ -667,11 +680,7 @@ function SLASHER.OnPrimaryFire(slasher)
 					Dir = slasher:GetAimVector(),
 					Src = slasher:GetPos() + Vector(0, 0, 60),
 					IgnoreEntity = slasher,
-					Spread = Vector(
-						math.Rand(-1 - (spread * 5), 1 + (spread * 5)) * 0.006,
-						math.Rand(-1 - (spread * 5), 1 + (spread * 5)) * 0.006,
-						0
-					)
+					Spread = bulletSpread
 				}, false)
 
 				local vec, ang = slasher:GetBonePosition(slasher:LookupBone("ValveBiped.Bip01_R_Finger1"))
@@ -726,7 +735,19 @@ function SLASHER.OnPrimaryFire(slasher)
 				if slasher:GetNW2Int("MGBulletsAmount") > 0 then -- Same thing as the Deagle
 					slasher:SlasherHudFunc("ShakeControl", "LMB")
 
-					local spread = slasher.GunSpread
+					-- Retain perfect accuracy if firing in small intervals
+					local accurate = CurTime() - (slasher.LastShotTime or 0) >= 1.25 -- It's 1.25s in tf2 iirc
+					slasher.LastShotTime = CurTime()
+					local bulletSpread = vector_origin
+
+					if not accurate then
+						bulletSpread = Vector(
+							math.Rand(-1 - (slasher.GunSpread * 5), 1 + (slasher.GunSpread * 5)) * 0.006,
+							math.Rand(-1 - (slasher.GunSpread * 5), 1 + (slasher.GunSpread * 5)) * 0.006,
+							0
+						)
+					end
+					
 					local dist = SLASHER.KillDistance
 					timer.Simple(0.05, function()
 						if not IsValid(slasher) then return end
@@ -765,11 +786,7 @@ function SLASHER.OnPrimaryFire(slasher)
 							Dir = slasher:GetAimVector(),
 							Src = slasher:GetPos() + Vector(0, 0, 60),
 							IgnoreEntity = slasher,
-							Spread = Vector(
-								math.Rand(-1 - (spread * 5), 1 + (spread * 5)) * 0.006,
-								math.Rand(-1 - (spread * 5), 1 + (spread * 5)) * 0.006,
-								0
-							)
+							Spread = bulletSpread
 						}, false)
 
 						local vec, ang = slasher:GetBonePosition(slasher:LookupBone("ValveBiped.Bip01_R_Finger1"))
@@ -785,7 +802,6 @@ function SLASHER.OnPrimaryFire(slasher)
 						shell:SetAngles(ang)
 						util.Effect("ShellEject", shell)
 						MGBulletsControl(slasher, -1)
-						slasher.GunSpread = 3
 					end)
 				else
 					SlashCo.AudioSystem.PlaySound({
