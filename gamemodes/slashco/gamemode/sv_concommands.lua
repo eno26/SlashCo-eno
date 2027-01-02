@@ -239,6 +239,21 @@ concommand.Add("slashco_debug_escape", function(ply)
 	SlashCo.SummonEscapeHelicopter()
 end, nil, "Activate the escape sequence.", FCVAR_PROTECTED)
 
+concommand.Add("slashco_debug_progress", function(ply, cmd, args)
+	if IsValid(ply) and not ply:IsAdmin() then return end
+
+	local value = tonumber(args[1])
+	if not value then
+		print("Usage: slashco_debug_progress <number>")
+		return
+	end
+
+	if not SlashCo.CurRound then return end
+
+	SlashCo.CurRound.GameProgress = value
+	print("Game progress set to " .. value)
+end, nil, "Set the game progress.", FCVAR_PROTECTED)
+
 concommand.Add("slashco_debug_itempicker", function(ply)
 	if not IsValid(ply) or not ply:IsPlayer() then
 		return
